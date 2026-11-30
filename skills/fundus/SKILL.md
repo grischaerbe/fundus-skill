@@ -1,6 +1,6 @@
 ---
 name: fundus
-description: Operate Fundus (CLI, editor, runtime) in SvelteKit/Svelte 5 projects that declare Fundus, contain fundus.config.ts, or are adopting it. Use to set up Fundus; ingest, replace, reimport, and organize production assets from local files or Figma nodes and tags (including tagging Figma nodes through the CLI); manage manifests, generated modules, and cross-package asset dependencies; validate; and preload or render images, slices, video, chroma-key video, and audio with components, canvas, or WebGL within mobile delivery budgets.
+description: Operate Fundus (CLI, editor, runtime) in SvelteKit/Svelte 5 projects that declare Fundus, contain fundus.config.ts, or are adopting it. Use to set up Fundus; ingest, replace, reimport, and organize production assets from local files or Figma nodes and tags (including tagging Figma nodes through the CLI); manage manifests, generated modules, and cross-package asset dependencies; validate; and preload or render images, slices, video, chroma-key video, audio, and 3D models (GLB) with components, canvas, WebGL, or Threlte within mobile delivery budgets.
 ---
 
 # Fundus
@@ -19,7 +19,7 @@ The installed CLI's `--help` and JSON output, and the installed runtime types, a
 
 ## Rules
 
-- **Inputs vs derived.** Raw originals, the library, `fundus.config.ts`, and dependency modules are inputs; proxies and generated modules are derived. Never hand-edit derived files or the library JSON — CLI mutations validate, persist, process, and regenerate in one step. Keep formatters and lint-staged off the library and `manifestsDir` (`check` needs byte-identical modules). Commit all of it. Only for a VCS merge conflict, merge the library JSON by hand, take either side of generated modules, then `build` and `check`.
+- **Inputs vs derived.** Raw originals, the library, `fundus.config.ts`, dependency modules, and model preview scene modules are inputs; proxies, generated modules, and generated model components are derived. Never hand-edit derived files or the library JSON — CLI mutations validate, persist, process, and regenerate in one step. Keep formatters and lint-staged off the library, `manifestsDir`, and model component directories (`check` needs byte-identical modules). Commit all of it. Only for a VCS merge conflict, merge the library JSON by hand, take either side of generated modules, then `build` and `check`.
 - **Files enter only through the CLI.** Ingest or replace from a path outside the raw directory (ingesting a file already inside it makes a renamed copy); never add, edit, move, or delete files inside it. Edited, missing, or moved raw files block `build` and processing; unmanaged new files are silently skipped by `build`; both fail `check` unconditionally. Prefer restoring the exact original from git; the editor's ingestion queue also resolves drift, but disconnects Figma sources, and "process" resets parameters.
 - **One writer.** Run mutations strictly one at a time — no parallel shells or concurrent tool calls; there is no cross-process lock — and never while the editor is changing the same project (ask the user to close it). Suggest the editor for visual authoring (slice insets, chroma-key tuning); do agent work through the CLI.
 - **Read results, not just exit codes.** Exit 0 means the change was written, but non-empty `issues` means the project is unhealthy: existing validation errors or raw drift skip processing and codegen, `Processing failed: …` means processing broke, and unmet dependencies block `build` and `check`. Fix them before continuing. Exit 1 is a rejected command (nothing written): read the JSON on stdout — `error.message`, or for `check` its `errors` and `warnings` (`advisories` are non-fatal). Exit 2 is a crash: keep stderr and report a probable Fundus defect (or a host config or dependency-module bug).
@@ -28,7 +28,7 @@ The installed CLI's `--help` and JSON output, and the installed runtime types, a
 - **Renames and deletions reach host code.** Delete assets, folders, manifests, or tags only when the user asked. Fundus refuses to rename, retag, or delete an asset another asset references: clear the reference with `asset set`, rename, then re-point it. It cannot see host code, so before renaming or deleting an asset or manifest, find host usages — `fundus usage <id> --json` if configured, and a search for the module path, export names, and property accesses when it isn't or reports `unknown` — then update them in the same task and run `check` and the host typecheck.
 - **Validate.** When files, config, or generated output may be stale, run `fundus build --json`; then `fundus check --json` (read-only). Warnings fail it; pass `--allow-warnings` only if the user accepts them. After a Fundus upgrade, read its GitHub release notes (github.com/grischaerbe/fundus; the changelog is not in `node_modules`) for breaking changes such as server-plugin APIs, then `build`, `check`, and commit the regenerated modules.
 
-Read [references/cli.md](references/cli.md) before ingesting, updating, tagging, organizing, or declaring dependencies.
+Read [references/cli.md](references/cli.md) before ingesting, updating, tagging, organizing, or declaring dependencies, and [references/models.md](references/models.md) before working with 3D models.
 
 ## Mobile delivery
 
@@ -36,7 +36,7 @@ Manifests are delivery and preload units; folders only organize files. Capture `
 
 Generated manifests are singletons: repeated `preload()` calls share one hold, so give each one lifecycle owner and never let repeated component instances each `release()`. Per-consumer holds use `new RetainedEntry(entry)` in components, `retainEntry(entry)` elsewhere.
 
-Read [references/mobile-workflows.md](references/mobile-workflows.md) before planning manifests or preloading, or rendering with components, slices, audio, canvas, or WebGL/Pixi.
+Read [references/mobile-workflows.md](references/mobile-workflows.md) before planning manifests or preloading, or rendering with components, slices, audio, canvas, WebGL/Pixi, or 3D models.
 
 ## Finish
 
