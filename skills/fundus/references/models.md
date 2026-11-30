@@ -94,7 +94,7 @@ plugins: {
 ```ts
 // assets/preview-scenes/pedestal.ts
 import type { PerspectiveCamera } from 'three';
-import type { CreatePreviewScene } from 'fundus/config';
+import type { CreatePreviewScene } from 'fundus/preview-scene';
 
 export const createScene: CreatePreviewScene = async ({ loadGLTF }) => {
 	const { scene } = await loadGLTF(new URL('./pedestal.glb', import.meta.url));
@@ -112,6 +112,7 @@ export const createScene: CreatePreviewScene = async ({ loadGLTF }) => {
 - A returned `THREE.Scene` supplies its own `environment` and `background`; otherwise a studio environment lights the model.
 - Load files with `new URL('./file', import.meta.url)`, from the module's directory or its subfolders only; `..` is refused.
 - The Fundus server bundles the module with esbuild; `three` is the editor's instance, and `three/addons/*` resolves from the host, which needs `three` installed.
+- Scene types come from `fundus/preview-scene` and need `@types/three` in the host; `fundus/config` does not.
 - A missing module fails config loading. A module that fails to bundle or run only shows its error in the editor and never affects `build` or `check`: it runs in the editor's browser, not in the CLI.
 
 ## Render
