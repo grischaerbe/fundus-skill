@@ -17,7 +17,7 @@ fundus asset ingest ./exports/helmet.glb --manifests main --json
 fundus asset set helmet --parameters '{"preset":"ktx2","previewScene":"pedestal"}' --json
 ```
 
-Parameters are `preset` (a preset name) and optional `previewScene`: a configured scene name, `null` for none, or absent for `plugins.model.defaultPreviewScene`. The preview scene only stages the model in the editor and never changes the proxy.
+Parameters are `preset` (a preset name) and optional `previewScene`: a configured scene name, `null` for none, or absent for `plugins.model.defaultPreviewScene`. The preview scene only stages the model in the editor and never changes the proxy. A scene name the config does not define is written but reported in `issues`, in the asset's `warnings`, and as a `parameter-mismatch` warning in `check`, like an unknown preset (which additionally fails processing): read the names from `state` (`model.previewScenes`, `presetNames.model`).
 
 The manifest entry is `{ id, kind: 'model', src, byteSize }`; `src` is the compressed `.glb` proxy.
 
