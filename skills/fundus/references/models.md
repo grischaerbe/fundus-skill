@@ -74,7 +74,8 @@ plugins: {
 - Options map to the CLI's flags: `types`, `keepNames`, `keepGroups`, `meta`, `shadows`, `printWidth`, `precision`, `isolated`, `suspense`. `preload` is rejected: preload the manifest instead.
 - Compression options belong to the preset only. Fundus wires the Draco, meshopt, and KTX2 loaders each proxy needs.
 - Components load their model through `retainEntry`, so a model a preloaded manifest holds is not fetched again.
-- Components are derived: never edit them; `build` regenerates them and removes those whose asset no longer uses a components preset. Copy one to a host file to customize it.
+- Components are derived: never edit them; `build` regenerates them and removes those whose asset no longer uses a components preset, also from directories that left the config. Copy one to a host file under another name to customize it: Fundus refuses to overwrite a file it did not generate.
+- Fundus lists the generated components in `model-components.generated.json` in `manifestsDir`; commit it with them and never edit it.
 - Host apps need `@threlte/core`, `@threlte/extras`, and `three` installed, and must serve the decoders at `decoderPaths` (omitted Draco uses Google's CDN).
 
 ## Preview scenes
