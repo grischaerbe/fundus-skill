@@ -71,7 +71,7 @@ Two APIs hold one entry's file, sharing loads with manifests and each other:
 - `new RetainedEntry(entry)` — Svelte class; the hold follows the constructing component.
 - `retainEntry(entry)` — resolves to an `EntryHandle` (`entry`, `source`, `release()`) for code outside component lifecycles.
 
-`source` is a decoded `HTMLImageElement` for images and slices, and a playable object URL over the fully fetched file for video, chroma-key video, and audio. A chroma-key video retains only its video; retain `mask` or `fallback` separately. An already preloaded or in-flight asset is shared, not refetched; a retain after `manifest.preload()` resolves without loading but is still its own hold. Both `release()`s are idempotent and safe to pass unbound.
+`source` is a decoded `HTMLImageElement` for images and slices, and an object URL over the fully fetched file for video, chroma-key video, audio, and models. A chroma-key video retains only its video; retain `mask` or `fallback` separately. An already preloaded or in-flight asset is shared, not refetched; a retain after `manifest.preload()` resolves without loading but is still its own hold. Both `release()`s are idempotent and safe to pass unbound.
 
 ### In components
 
