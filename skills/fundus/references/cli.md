@@ -10,6 +10,7 @@
 - [Tag Figma nodes from an agent](#tag-figma-nodes-from-an-agent)
 - [Declare cross-package dependencies](#declare-cross-package-dependencies)
 - [Organize](#organize)
+- [Sprite atlases](#sprite-atlases)
 - [Build and check](#build-and-check)
 
 ## Set up
@@ -25,6 +26,8 @@ fundus asset list --json        # filters: --manifest <name>, --type <type>, --w
 fundus asset show <id> --json   # includes importSource and requiredBy
 fundus manifest list --json     # explicit and passive members, deliveredBytes
 fundus folder list --json
+fundus sprite-atlas list --json          # atlases: sprites, pages, scale, deliveredBytes, manifests
+fundus sprite-atlas show <name> --json   # settings, pages, frames per sprite, warnings, error
 fundus usage [<id> | --unused] --json   # host source references; needs usage.referenceProvider/openLocation in config
 ```
 
@@ -40,7 +43,7 @@ fundus asset rename sidebarPanel navigationPanel --json
 - **Type:** `--type` is needed for everything but audio (raster files are `image` or `slice`, video files `video` or `chroma-key-video`). Never pick it from the user's wording ("button background" suggests a slice): propose, confirm, then pass it.
 - **Id:** defaults to the camelCased file name without `@2x`-style suffixes (`logo@2x.png` → `logo`); `--id` overrides.
 - **Parameters:** `--parameters` is a shallow top-level merge. A nested object replaces the whole field and must be complete (a partial `chromaKey` is rejected: copy it from `asset show`, edit, send it all); `null` clears an optional field; `{"$asset": "<id>"}` references an asset, which must exist first. For unknown shapes, copy an existing asset of that type from `state` (which also lists preset names); validation errors name bad fields. Never guess.
-- **Memberships:** `--manifests` sets the initial set on `ingest` and replaces the whole set on `set`, so read the current memberships before adding one; `--manifests=` clears. Every name must exist.
+- **Memberships:** `--manifests` sets the initial set on `ingest` and replaces the whole set on `set`, so read the current memberships before adding one; `--manifests=` clears. Every name must exist. `--sprite-atlases <a,b>` on `set` likewise replaces the asset's atlas memberships (`""` clears; `image` and `slice` only; every atlas must exist); ingest has no such flag. See [Sprite atlases](#sprite-atlases).
 - **Slices:** parameters are flat — `mode` (`nine`, `three-horizontal`, `three-vertical`, `one`), `insets` and optional `overdraw` (`{top, right, bottom, left}` in source pixels), `pixelRatio`, optional `compression`, `preset`. A local ingest seeds `mode: nine`, guesses insets (¼ per side), and reads `pixelRatio` only from an `@Nx`/`_Nx`/`-Nx` suffix (else 1): set real values or have the user author them in the editor. Insets and overdraw never rescale, so rescale them whenever the source density changes; a local-file replace keeps the old `pixelRatio`. `--compression-x`/`-y` (0–100, on `ingest` and `set`; both 0 removes) shrink stretch regions to cut bytes.
 - **Video:** proxies are H.264 without alpha and keep audio (AAC 128 kbps). Ask for a solid-backdrop render of transparent video and ingest it as `chroma-key-video`; strip silent audio first; cap size with `maxWidth`.
 - **Models:** `.glb` files ingest as `model` without `--type`; parameters are `preset` and optional `previewScene`. See [models.md](models.md).
@@ -177,9 +180,27 @@ fundus manifest set settings --color blue --emoji '⚙️' --json   # colors: ma
 
 Also: `asset delete`, `manifest rename|delete` (a rename replaces the module file and export name), `folder rename|move`, `folder delete --recursive`. An asset in no manifest and unreferenced by a delivered asset is never processed or delivered and fails `check` as unreachable. `folder delete --recursive` does not check references: inspect every asset in the subtree first.
 
+## Sprite atlases
+
+Read [sprite-atlases.md](sprite-atlases.md) first.
+
+```bash
+fundus sprite-atlas create ui --manifests main --max-size 2048x2048 --json
+fundus asset set buttonBg --sprite-atlases ui,icons --json   # replaces the list
+fundus sprite-atlas set ui --padding 4 --min-scale 75 --json
+fundus sprite-atlas rename ui interfaceAtlas --json                # update host m.ui usages
+fundus sprite-atlas delete interfaceAtlas --json                   # strips it from assets, prunes pages
+```
+
+- Flags for `create` and `set` (`set` needs at least one): `--max-size <W>x<H>`, `--power-of-two`/`--no-power-of-two`, `--padding <n>`, `--extrude <n>`, `--min-scale <1-100>`, `--preset <name>`, `--manifests <a,b>` (replaces; `""` clears), `--color`, `--emoji` (as in `manifest set`; see `manifest palette`).
+- Atlas names follow the manifest-name rules and must not equal an explicit member id of a manifest that delivers the atlas.
+- `create`, `show`, `set`, and `rename` print `{"ok": true, "spriteAtlas": {…}, "issues": […]}`; `delete` prints `{"ok": true, "issues": […]}`. Read `error` (e.g. `sprite-too-large`) and `warnings` on the row.
+
 ## Build and check
 
-`build` processes stale or missing proxies, prunes orphans, and regenerates modules; it does nothing and exits 1 while validation, raw drift, or unmet dependencies fail. `check` additionally requires proxies and modules to match an in-memory regeneration.
+`build` processes stale or missing proxies, builds missing sprite atlas pages (`<proxyDir>/sprite-atlases/<atlas>-<page>.<hash>.<ext>`, for every non-empty atlas, assigned or not), prunes orphans, and regenerates modules; it does nothing and exits 1 while validation, raw drift, or unmet dependencies fail. `check` additionally requires proxies and modules to match an in-memory regeneration.
+
+Atlas findings: `sprite-atlas-page-missing`/`-orphaned` (errors; `build` and commit), `sprite-too-large` (error; other atlases still build), `sprite-atlas-unassigned` (warning), and `duplicate-delivery` (advisory, never fails `check`).
 
 `potential-image-duplicate` is a perceptual match between two `image` assets (e.g. idle and pressed states) and cannot be acknowledged per pair: compare them in the editor, then remove the duplicate or ask the user to accept `--allow-warnings`.
 

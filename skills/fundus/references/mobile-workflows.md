@@ -2,7 +2,7 @@
 
 ## Plan delivery
 
-Model manifests on when the user's journey needs assets: a small startup manifest for the shell and first interactive screen, route or feature manifests for later screens, and flow manifests for short-lived experiences (onboarding, checkout, a game level). A shared asset belongs to the manifest of its earliest required moment, or ships passively with an asset that references it. Keep video and audio out of startup unless the first interaction needs them. Split a manifest when unrelated screens pay for its assets; merge manifests that always load together. `deliveredBytes` counts only current proxies, so `build` before measuring.
+Model manifests on when the user's journey needs assets: a small startup manifest for the shell and first interactive screen, route or feature manifests for later screens, and flow manifests for short-lived experiences (onboarding, checkout, a game level). A shared asset belongs to the manifest of its earliest required moment, or ships passively with an asset that references it. Keep video and audio out of startup unless the first interaction needs them. Split a manifest when unrelated screens pay for its assets; merge manifests that always load together. `deliveredBytes` counts only current proxies, so `build` before measuring. When one manifest delivers many small UI images or slices, pack them into a sprite atlas delivered by that manifest to cut requests and texture uploads ([sprite-atlases.md](sprite-atlases.md)).
 
 Use slices for stretchable surfaces (panels, buttons, frames) instead of fixed-size variants, and size raster proxies for their rendered density. Keep high-quality originals raw; tune delivery with parameters, presets, and slice compression.
 
@@ -133,6 +133,8 @@ logo.release();
 ## Render with WebGL or Pixi
 
 Fundus ships no renderer adapter. Build one from a retained entry's `source` and `sliceGrid(entry, x, y, width, height)` (pure; takes the plain entry), which returns exactly what `drawSlice` paints: per axis, four source edges (`sourceX`, `sourceY`, source px) and four destination edges (`destX`, `destY`) of a 3×3 grid. Do not use Pixi's `NineSliceSprite` (no overdraw, fixed three-slice caps, corners shrink in small boxes); build a `Mesh` from the grid.
+
+For sprite atlas entries, use `spriteUv` (Three.js texture offset/repeat) or `toTexturePackerJson` (Pixi/Phaser spritesheets); see [sprite-atlases.md](sprite-atlases.md#renderer-snippets).
 
 - **Cells:** paint cell `(c, r)` only when all four spans are positive (`sourceX[c+1] > sourceX[c]`, same for `sourceY`, `destX`, `destY`). This handles three-slice, one-slice, and insets without a center.
 - **UVs:** source edges ÷ `entry.sourceWidth`/`sourceHeight`. A 4×4 vertex mesh works if the index buffer omits skipped cells (otherwise a zero-width span stretches a texel column). On resize, recompute positions and indices.
