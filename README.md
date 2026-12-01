@@ -24,6 +24,7 @@ The skill requires Node.js 20.19 or newer, SvelteKit with Svelte 5, and Fundus a
 - [CLI workflow](skills/fundus/references/cli.md)
 - [Svelte mobile asset workflows](skills/fundus/references/mobile-workflows.md)
 - [3D models](skills/fundus/references/models.md)
+- [Sprite atlases](skills/fundus/references/sprite-atlases.md)
 
 ## Use without installing
 
