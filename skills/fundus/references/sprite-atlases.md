@@ -30,7 +30,7 @@ Sprites are packed at their delivered logical size: slices after stretch compres
 - **B, scale saves a page:** the same sprites with `minScale 60` fit on 1 page at 68%, so every sprite ships at 68%.
 - **C, oversized sprite:** a 5000×300 sprite with `minScale 100` fails as `sprite-too-large`. With `minScale 80` it fits at 81%, and *every* sprite in that atlas then ships at 81%. Move a large sprite to its own atlas or keep it standalone instead of lowering everyone's resolution.
 
-Read the result with `fundus sprite-atlas show <name> --json`: `pages` (size, bytes, file), `scale`, `fillRate`, frames per sprite, warnings, and `error`.
+Read the result with `fundus sprite-atlas show <name> --json`: `pages` (size, bytes, file), `scale`, `fillRate`, `pageBytes` against `standaloneBytes` (what the sprites would weigh as standalone proxies; an atlas can be larger), frames per sprite, warnings, and `error`.
 
 ## Presets
 
