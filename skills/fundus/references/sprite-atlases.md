@@ -59,7 +59,7 @@ Sprite entries keep `kind: 'image'` or `'slice'`, the asset `id`, and every exis
 	import { main } from '$lib/fundus/main.generated';
 </script>
 
-<Slice src={main.ui.sprites.buttonBg} width={320} height={64} />
+<Slice src={main.ui.sprites.buttonBg} style="width: 320px; height: 64px" />
 <Image src={main.ui.sprites.iconA} alt="Settings" class="icon" />
 ```
 

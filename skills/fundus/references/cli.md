@@ -188,8 +188,8 @@ Read [sprite-atlases.md](sprite-atlases.md) first.
 fundus sprite-atlas create ui --manifests main --max-size 2048x2048 --json
 fundus asset set buttonBg --sprite-atlases ui,icons --json   # replaces the list
 fundus sprite-atlas set ui --padding 4 --min-scale 75 --json
-fundus sprite-atlas rename ui interface --json                # update host m.ui usages
-fundus sprite-atlas delete interface --json                   # strips it from assets, prunes pages
+fundus sprite-atlas rename ui interfaceAtlas --json                # update host m.ui usages
+fundus sprite-atlas delete interfaceAtlas --json                   # strips it from assets, prunes pages
 ```
 
 - Flags for `create` and `set` (`set` needs at least one): `--max-size <W>x<H>`, `--power-of-two`/`--no-power-of-two`, `--padding <n>`, `--extrude <n>`, `--min-scale <1-100>`, `--preset <name>`, `--manifests <a,b>` (replaces; `""` clears), `--color`, `--emoji` (as in `manifest set`; see `manifest palette`).
