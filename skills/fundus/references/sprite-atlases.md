@@ -116,6 +116,8 @@ toTexturePackerJson(main.ui).forEach((data, index) => {
 // later: this.add.image(x, y, `ui-${main.ui.sprites.iconA.page}`, 'iconA');
 ```
 
+Phaser ignores `meta.scale`, so in a scaled atlas a frame shows at page-pixel size: set the display size from the logical size (`image.setDisplaySize(entry.width, entry.height)`).
+
 Canvas 2D:
 
 ```ts
